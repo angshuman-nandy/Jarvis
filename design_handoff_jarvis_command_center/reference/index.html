@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Jarvis · Command Center · Concepts</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    /* HUD Cyan theme (default) */
+    --bg:         #07090c;
+    --bg2:        #0c1116;
+    --fg:         #d8e6ed;
+    --fg-dim:     #5b6b78;
+    --accent:     #7CE7FF;
+    --accent-deep:#1B4F62;
+    --accent-2:   #FFB85C;
+    --line:       rgba(124,231,255,0.14);
+
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Space Grotesk', system-ui, sans-serif;
+  }
+  :root[data-theme="amber"] {
+    --bg:         #0a0805;
+    --bg2:        #11100a;
+    --fg:         #f0e2c8;
+    --fg-dim:     #7a6b50;
+    --accent:     #FFB85C;
+    --accent-deep:#5a3c10;
+    --accent-2:   #7CE7FF;
+    --line:       rgba(255,184,92,0.16);
+  }
+  :root[data-theme="phosphor"] {
+    --bg:         #020403;
+    --bg2:        #060a07;
+    --fg:         #c6f5d4;
+    --fg-dim:     #44604c;
+    --accent:     #5CFF8A;
+    --accent-deep:#0e3a1c;
+    --accent-2:   #FFB85C;
+    --line:       rgba(92,255,138,0.14);
+  }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: #1a1a1a;
+    color: var(--fg);
+    font-family: var(--sans);
+  }
+  * { box-sizing: border-box; }
+
+  /* HUD animations */
+  @keyframes hud-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+  }
+  @keyframes hud-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes hud-sweep {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(100%); }
+  }
+  em { font-style: normal; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="agents.jsx"></script>
+<script type="text/babel" src="hud.jsx"></script>
+<script type="text/babel" src="brain-figure.jsx"></script>
+<script type="text/babel" src="command-center-a.jsx"></script>
+<script type="text/babel" src="command-center-b.jsx"></script>
+<script type="text/babel" src="cli-view.jsx"></script>
+
+<script type="text/babel" data-presets="env,react">
+const { useEffect } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "amber"
+}/*EDITMODE-END*/;
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', t.theme);
+  }, [t.theme]);
+
+  return (
+    <>
+      <DesignCanvas>
+        <DCSection id="intro" title="JARVIS · Command Center" subtitle="Sci-fi HUD concepts · Voice-first · 7 day-named agents">
+          <DCPostIt x={20} y={20} width={340}>
+{`Two directions for the Jarvis dashboard.
+
+Both share the same identity system: 7 agents, each with a distinct accent color, monogram glyph, and "code" (F-05, M-01 …).
+
+Voice is the centerpiece — large PTT, live STT, waveform, routing trace.
+
+Toggle Tweaks (top-right) to switch color theme:
+  cyan   — default HUD
+  amber  — warm tactical
+  phosphor — CRT green
+
+When you port to Streamlit:
+- st.columns for the column grid
+- st.markdown + unsafe_allow_html for the
+  HUD frames / scanlines
+- streamlit-webrtc or audio-recorder for PTT
+- websocket / st.empty().refresh for live
+  transcript + token meter`}
+          </DCPostIt>
+        </DCSection>
+
+        <DCSection id="dashboards" title="Command Center · Dashboards" subtitle="Variations A & B">
+          <DCArtboard id="cc-a" label="A · ARC Reactor — radial HUD, agents orbit the core" width={1440} height={900}>
+            <CommandCenterA/>
+          </DCArtboard>
+          <DCArtboard id="cc-b" label="B · Bridge Grid — telemetry grid, big PTT bar across the bottom" width={1440} height={900}>
+            <CommandCenterB/>
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="cli" title="CLI · Text Mode" subtitle="Same identity system, headless">
+          <DCArtboard id="cli-1" label="Terminal — boot, roll call, routing trace, agent reply" width={1100} height={720}>
+            <CliView/>
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection title="Color theme">
+          <TweakRadio
+            value={t.theme}
+            onChange={v => setTweak('theme', v)}
+            options={[
+              { value: 'cyan',     label: 'Cyan' },
+              { value: 'amber',    label: 'Amber' },
+              { value: 'phosphor', label: 'Green' },
+            ]}
+          />
+        </TweakSection>
+        <TweakSection title="About">
+          <div style={{ fontFamily: 'var(--mono)', fontSize: 11, lineHeight: 1.55, color: '#999' }}>
+            Theme drives the whole HUD via CSS variables. In Streamlit, set the same vars on the page root and the rest of the styling cascades.
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
